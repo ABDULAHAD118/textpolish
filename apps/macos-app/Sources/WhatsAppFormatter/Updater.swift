@@ -64,8 +64,10 @@ enum Updater {
 
     private static func install(from url: URL) async throws {
         let dest = Bundle.main.bundleURL
-        guard FileManager.default.isWritableFile(atPath: dest.deletingLastPathComponent().path) else {
-            throw NSError(domain: "Updater", code: 1, userInfo: [NSLocalizedDescriptionKey: "TextPolish can't write to \(dest.deletingLastPathComponent().path)."])
+        // Older installers left the app owned by root, and the swap below would then quit without replacing it.
+        for path in [dest.deletingLastPathComponent().path, dest.path, dest.appendingPathComponent("Contents").path]
+        where !FileManager.default.isWritableFile(atPath: path) {
+            throw NSError(domain: "Updater", code: 1, userInfo: [NSLocalizedDescriptionKey: "TextPolish can't write to \(path). Install this update with the .pkg file."])
         }
         let (zip, _) = try await URLSession.shared.download(from: url)
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("TextPolish-update-\(UUID().uuidString)")

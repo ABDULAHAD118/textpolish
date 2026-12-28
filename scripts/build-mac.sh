@@ -35,7 +35,15 @@ ditto "$APP" "$PKGROOT/TextPolish.app"
 pkgbuild --analyze --root "$PKGROOT" "$ICONS/component.plist" >/dev/null
 # Otherwise Installer "upgrades" any other copy with the same bundle ID (such as dist/) instead of /Applications.
 plutil -replace 0.BundleIsRelocatable -bool NO "$ICONS/component.plist"
-pkgbuild --root "$PKGROOT" --component-plist "$ICONS/component.plist" --install-location /Applications \
+# Installer leaves the app owned by root, which would stop the in-app updater from replacing it.
+mkdir -p "$ICONS/scripts"
+cat > "$ICONS/scripts/postinstall" <<'SH'
+#!/bin/bash
+OWNER="$(stat -f %Su /dev/console)"
+[ "$OWNER" = root ] || chown -R "$OWNER" "$2/TextPolish.app"
+SH
+chmod +x "$ICONS/scripts/postinstall"
+pkgbuild --root "$PKGROOT" --scripts "$ICONS/scripts" --component-plist "$ICONS/component.plist" --install-location /Applications \
   --identifier com.local.whatsapp-ai-formatter.pkg \
   --version "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")" \
   "dist/TextPolish-macOS-$SUFFIX.pkg"
