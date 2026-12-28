@@ -17,6 +17,7 @@ packages/shared-config/config.json: prompt, modes, providers, defaults, copied i
 ## Decisions
 
 - **Shared config plus two thin clients, with no local daemon.** Ollama is already the shared local service. A second background service would add install steps and failure modes. JavaScript and Swift cannot share code, so the prompt and defaults are shared as data and both clients have matching tests.
+- **Claude plan support runs the user's own Claude Code.** Anthropic doesn't allow other apps to offer Claude sign-in or reuse its tokens, so `ClaudeCode.swift` runs the unmodified `claude -p` with the draft on stdin and no tools. It is macOS only, marked `macOnly` in the config.
 - **The structure differs from the original outline.** `ai-core`, `prompt-engine`, and `shared-config` collapsed into one config file and one client per platform. Popup and options are the same page.
 - **No build step for the extension.** Plain ES modules and one classic content script, with `jsdom` as the only dev dependency.
 - **SwiftPM with Command Line Tools.** `CoreChecks` is an executable rather than an XCTest target, because Command Line Tools has no XCTest. The app has a `--self-test` flag for AppKit, Carbon, Keychain, and pasteboard checks.

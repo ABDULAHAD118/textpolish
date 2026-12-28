@@ -10,11 +10,12 @@
 | Provider | Destination |
 | --- | --- |
 | Ollama (default) | Your own computer. The app refuses an Ollama address that is not on this computer. |
+| Claude plan (macOS) | Anthropic, under your Claude account's terms. Your installed Claude Code sends it, with session saving turned off. |
 | Claude API | Anthropic, under your API account's terms |
 | OpenAI API | OpenAI, under your API account's terms |
 | Gemini API | Google, under your API account's terms. Free-tier data may be used by Google to improve its products, so check its terms. |
 
-Cloud providers are used only if you choose one and add your own key. Settings shows a notice while one is selected. The project has no server of its own and contains no analytics.
+Cloud providers are used only if you choose one, and need your own key or a signed-in Claude Code. TextPolish does not read or store your Claude sign-in. Settings shows a notice while one is selected. The project has no server of its own and contains no analytics.
 
 ## What is stored
 

@@ -8,12 +8,13 @@ Write a rough message in WhatsApp, trigger the formatter, and the draft is repla
 - **WhatsApp for macOS:** a menu-bar app with a button on the message box and a global shortcut, by default `⌃⌥⌘F`.
 - **Windows and Linux:** a tray app with the shortcut `Ctrl+Alt+F`, for the WhatsApp app or WhatsApp Web.
 - **Updates:** each app checks GitHub Releases, shows what's new, and asks before installing.
-- **AI provider of your choice:** Ollama (local, default, free), or the Claude, OpenAI, or Gemini API with your own key.
+- **AI provider of your choice:** Ollama (local, default, free), your Claude plan through Claude Code (macOS), or the Claude, OpenAI, or Gemini API with your own key.
 - **Modes:** Professional (default), Professional + Friendly, Short & Clear, Polite, Grammar Fix, Custom Instructions.
 
 | Provider | Where your draft goes | Needs |
 | --- | --- | --- |
 | Ollama (default) | Stays on your computer | Ollama and a model |
+| Claude plan (macOS app only) | Anthropic | Claude Code, installed and signed in with your Claude plan |
 | Claude API | Anthropic | Your API key |
 | OpenAI API | OpenAI | Your API key |
 | Gemini API | Google | Your API key |

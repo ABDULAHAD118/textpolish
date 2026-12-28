@@ -33,7 +33,7 @@ public struct SharedConfig: Decodable, Sendable {
         try! JSONDecoder().decode(SharedConfig.self, from: Data(PackageResources.config_json))
     }()
 
-    public static let providerOrder = ["ollama", "claude", "openai", "gemini"]
+    public static let providerOrder = ["ollama", "claude-code", "claude", "openai", "gemini"]
 }
 
 /// True when release tag `candidate` (e.g. "v1.2.0") is a higher version than `current` ("1.1.9").
@@ -136,12 +136,15 @@ public enum Validation {
 
 public struct AIClient: Sendable {
     public typealias Transport = @Sendable (URLRequest) async throws -> (Data, Int)
+    public typealias ClaudeRunner = @Sendable (_ arguments: [String], _ input: String, _ timeout: Double) async throws -> Data
 
     let config: SharedConfig
     let transport: Transport
+    let runClaude: ClaudeRunner
 
-    public init(config: SharedConfig = .shared, transport: Transport? = nil) {
+    public init(config: SharedConfig = .shared, transport: Transport? = nil, runClaude: ClaudeRunner? = nil) {
         self.config = config
+        self.runClaude = runClaude ?? { try await ClaudeCode.run($0, input: $1, timeout: $2) }
         self.transport = transport ?? { request in
             let (data, response) = try await URLSession.shared.data(for: request)
             return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
@@ -185,9 +188,11 @@ public struct AIClient: Sendable {
         }
     }
 
+    // Tags stop models from treating a draft that asks a question as a question to them.
+    static func tagged(_ draft: String) -> String { "<draft>\n\(draft)\n</draft>" }
+
     public func chatRequest(_ s: AISettings, system: String, draft rawDraft: String) throws -> URLRequest {
-        // Tags stop models from treating a draft that asks a question as a question to them.
-        let draft = "<draft>\n\(rawDraft)\n</draft>"
+        let draft = Self.tagged(rawDraft)
         let base = s.provider == "ollama" ? try loopbackBase(s.baseUrl) : (config.providers[s.provider]?.baseUrl ?? "")
         var path: String
         var body: [String: Any]
@@ -315,11 +320,18 @@ public struct AIClient: Sendable {
             throw AIError("empty_draft", "Write a message first.")
         }
         let system = try systemPrompt(mode: s.mode, custom: s.customInstructions)
-        let data = try await send(try chatRequest(s, system: system, draft: draft), s)
-        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-            throw AIError("invalid_response", "The AI returned an unexpected response. Your draft was not changed.")
+        let raw: String
+        if s.provider == "claude-code" {
+            let data = try await runClaude(ClaudeCode.arguments(model: s.model, system: system), Self.tagged(draft), s.timeoutSeconds)
+            raw = try ClaudeCode.parse(data, model: s.model)
+        } else {
+            let data = try await send(try chatRequest(s, system: system, draft: draft), s)
+            guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+                throw AIError("invalid_response", "The AI returned an unexpected response. Your draft was not changed.")
+            }
+            raw = try parse(provider: s.provider, json)
         }
-        let text = Validation.clean(try parse(provider: s.provider, json), draft: draft)
+        let text = Validation.clean(raw, draft: draft)
         try Validation.validate(text, draft: draft, mode: s.mode)
         return text
     }
@@ -330,6 +342,12 @@ public struct AIClient: Sendable {
     }
 
     public func checkConnection(_ s: AISettings) async throws -> ConnectionResult {
+        if s.provider == "claude-code" {
+            // Only a real reply proves the sign-in works: the tool's status command still says signed in after it expires.
+            let data = try await runClaude(ClaudeCode.arguments(model: s.model, system: "Reply with OK."), "OK?", 60)
+            _ = try ClaudeCode.parse(data, model: s.model)
+            return ConnectionResult(models: ClaudeCode.models, modelAvailable: true)
+        }
         let path: String
         switch s.provider {
         case "ollama": path = "/api/tags"

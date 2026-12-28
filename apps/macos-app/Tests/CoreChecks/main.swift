@@ -89,6 +89,23 @@ check("OpenAI request", openAIRequest.url?.path == "/v1/chat/completions" && ope
 let geminiRequest = try c.chatRequest(settings("gemini"), system: "sys", draft: "hi")
 check("Gemini request keeps the key out of the URL", geminiRequest.url?.absoluteString.contains("gemini-3.8-flash:generateContent") == true && geminiRequest.url?.query == nil && geminiRequest.value(forHTTPHeaderField: "x-goog-api-key") == "k")
 
+func claudeCode(_ reply: String) -> AIClient {
+    AIClient(transport: { _ in throw URLError(.badURL) }, runClaude: { arguments, input, _ in
+        // The draft goes through stdin, because other processes can read arguments.
+        guard input == "<draft>\nhi\n</draft>", !arguments.contains(where: { $0.contains("<draft>\nhi") }),
+              arguments.contains("--no-session-persistence") else { return Data() }
+        return Data(reply.utf8)
+    })
+}
+let plan = settings("claude-code", key: "")
+let planText = try await claudeCode(#"{"is_error":false,"result":"Hi.","stop_reason":"end_turn"}"#).format(draft: "hi", settings: plan)
+check("Claude Code formats without an API key", planText == "Hi.")
+check("Claude Code expired sign-in", await failureCode { try await claudeCode(#"{"is_error":true,"result":"Failed to authenticate: this login reached its time limit"}"#).format(draft: "hi", settings: plan) } == "auth")
+check("Claude Code signed out", await failureCode { try await claudeCode(#"{"is_error":true,"result":"Not logged in · Please run /login"}"#).format(draft: "hi", settings: plan) } == "auth")
+check("Claude Code plan limit", await failureCode { try await claudeCode(#"{"is_error":true,"api_error_status":429,"result":"Limit reached"}"#).format(draft: "hi", settings: plan) } == "rate_limited")
+check("Claude Code refusal", await failureCode { try await claudeCode(#"{"is_error":false,"result":"No","stop_reason":"refusal"}"#).format(draft: "hi", settings: plan) } == "refused")
+check("Claude Code unexpected output", await failureCode { try await claudeCode("error: unknown option").format(draft: "hi", settings: plan) } == "invalid_response")
+
 let tags = try await client(#"{"models":[{"name":"qwen2.5:3b"}]}"#).checkConnection(settings())
 check("connection check finds the model", tags.modelAvailable)
 let tagsMissing = try await client(#"{"models":[]}"#).checkConnection(settings())

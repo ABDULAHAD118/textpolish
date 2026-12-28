@@ -15,6 +15,13 @@
       "baseUrl": "http://127.0.0.1:11434",
       "defaultModel": "qwen2.5:3b"
     },
+    "claude-code": {
+      "name": "Claude plan (runs Claude Code)",
+      "local": false,
+      "macOnly": true,
+      "baseUrl": "",
+      "defaultModel": "sonnet"
+    },
     "claude": {
       "name": "Claude API",
       "local": false,

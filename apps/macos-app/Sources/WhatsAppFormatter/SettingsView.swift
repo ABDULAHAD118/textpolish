@@ -22,6 +22,7 @@ struct SettingsView: View {
 
     private let trustTimer = Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()
     private var isLocal: Bool { config.providers[settings.provider]?.local ?? false }
+    private var usesClaudeCode: Bool { settings.provider == "claude-code" }
 
     var body: some View {
         Form {
@@ -36,6 +37,9 @@ struct SettingsView: View {
                     .foregroundStyle(isLocal ? Color.secondary : Color.orange)
                 if isLocal {
                     TextField("Ollama address", text: $settings.ollamaBaseUrl)
+                } else if usesClaudeCode {
+                    Text("Uses the Claude Code installed on this Mac and counts toward your plan's limits. To sign in, run this in Terminal: claude auth login")
+                        .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                 } else {
                     SecureField("API key", text: $apiKey)
                         .onChange(of: apiKey) { Keychain.write(settings.provider, $0) }
@@ -131,17 +135,22 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 500, height: 720)
-        .onAppear { loadProvider(); test() }
-        .onChange(of: settings.provider) { _ in loadProvider(); test() }
+        .onAppear { loadProvider(); autoTest() }
+        .onChange(of: settings.provider) { _ in loadProvider(); autoTest() }
         .onReceive(trustTimer) { _ in trusted = Accessibility.isTrusted }
         .onDisappear { stopRecording() }
     }
 
     private func loadProvider() {
         model = settings.model(for: settings.provider)
-        apiKey = isLocal ? "" : Keychain.read(settings.provider)
+        apiKey = isLocal || usesClaudeCode ? "" : Keychain.read(settings.provider)
         models = []
+        status = "Not checked"
+        statusColor = .secondary
     }
+
+    /// Testing this provider spends plan usage, so it waits for the button.
+    private func autoTest() { if !usesClaudeCode { test() } }
 
     private func test() {
         checking = true

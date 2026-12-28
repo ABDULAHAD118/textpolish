@@ -11,7 +11,8 @@ const settings = resolveSettings(stored, config);
 const fill = (select, entries) => {
   for (const [value, label] of entries) select.add(new Option(label, value));
 };
-fill($('provider'), Object.entries(config.providers).map(([id, p]) => [id, p.name]));
+// macOnly providers run a local program, which only the macOS app does.
+fill($('provider'), Object.entries(config.providers).filter(([, p]) => !p.macOnly).map(([id, p]) => [id, p.name]));
 fill($('mode'), config.modes.map((m) => [m.id, m.name]));
 
 let shown = settings.provider;

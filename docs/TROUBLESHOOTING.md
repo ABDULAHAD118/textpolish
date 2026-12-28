@@ -13,6 +13,9 @@ Formatting failures never change your draft.
 | AI returned an empty or unexpected response | Try again. If it repeats, try another model. |
 | The AI changed a number or link | The result was rejected to protect your facts. Try again or switch to Grammar Fix. This also triggers if the model writes numbers differently, such as `5/11` as `May 11`. |
 | Rejected the API key | Check or replace the key in Settings, and check that the account has API access. |
+| Claude Code is not installed | Install it from https://claude.com/claude-code. TextPolish looks in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, and `~/.claude/local`. |
+| Claude Code is not signed in | Run `claude auth login`. Sign-ins expire, so you may need to repeat this. |
+| Your Claude plan limit was reached | Wait for the limit to reset, or switch provider. |
 | Rate limit or quota reached | Wait, or check your provider plan and billing. |
 | Claude, OpenAI, or Gemini declined this message | The provider's safety system refused it. Edit the draft or use Ollama. |
 | Custom mode has no instructions | Add them in Settings, or choose another mode. |

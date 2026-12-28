@@ -17,6 +17,19 @@
 
 On an Intel Mac, the first request after startup can take a minute or more while the model loads. Later requests are faster.
 
+### Claude plan (macOS app only, no API key)
+
+If you have a paid Claude plan, the macOS app can run your own copy of Claude Code. Usage counts toward your plan's limits.
+
+1. Install Claude Code from https://claude.com/claude-code.
+2. Sign in with your Claude account:
+   ```bash
+   claude auth login
+   ```
+3. In TextPolish Settings, choose **Claude plan (runs Claude Code)** and click **Test AI connection**.
+
+TextPolish never sees your sign-in. The Chrome extension can't run programs, and the Windows and Linux apps don't support this yet.
+
 ### Claude, OpenAI, or Gemini (your own key)
 
 Create a key with the provider, then choose the provider and paste the key in Settings. Use **Test connection** to list the models your key can use. Your draft is sent to that provider, and usage is billed by them.
@@ -80,6 +93,8 @@ Every app checks GitHub Releases when it starts, and on demand from **Check for 
 
 - **macOS, Windows, Linux AppImage:** downloads the new build, replaces the app, and restarts.
 - **Chrome extension:** Settings shows a download link. Unzip it over your extension folder, then click **Reload** in `chrome://extensions`.
+
+If you installed version 1.1.1 or older on macOS with the `.pkg`, install 1.2.0 with its `.pkg` too. In-app updates work after that.
 
 On macOS, an ad-hoc signed update counts as a new app, so turn Accessibility on again for it after updating.
 
