@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { AIError, checkConnection, formatDraft, resolveSettings } from './src/ai-core.js';
+import { AIError, changelog, checkConnection, formatDraft, resolveSettings } from './src/ai-core.js';
 
 const { autoUpdater } = electronUpdater;
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -105,11 +105,10 @@ export function start(composer) {
     if (manualCheck) dialog.showMessageBox({ message: "You're up to date", detail: `TextPolish ${app.getVersion()} is the latest version.` });
   });
   autoUpdater.on('update-available', async (info) => {
-    const notes = (Array.isArray(info.releaseNotes) ? info.releaseNotes.map((n) => n.note).join('\n') : info.releaseNotes ?? '')
-      .replace(/<[^>]+>/g, '').trim();
+    const notes = changelog(Array.isArray(info.releaseNotes) ? info.releaseNotes.map((n) => n.note).join('\n') : info.releaseNotes ?? '');
     const { response } = await dialog.showMessageBox({
       type: 'info', message: `TextPolish ${info.version} is available`,
-      detail: `You have ${app.getVersion()}.\n\n${notes.slice(0, 1500)}`,
+      detail: `You have ${app.getVersion()}.\n\nWhat's new:\n${notes.slice(0, 1500)}`,
       buttons: ['Download and Install', 'Later'], defaultId: 0, cancelId: 1,
     });
     if (response === 0) autoUpdater.downloadUpdate().catch((e) => dialog.showErrorBox('Update failed', e.message));

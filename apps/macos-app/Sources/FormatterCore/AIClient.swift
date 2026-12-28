@@ -48,6 +48,17 @@ public func isNewerVersion(_ candidate: String, than current: String) -> Bool {
     return false
 }
 
+/// The list of changes from a release's notes, without commit prefixes, hashes, versions or download tables.
+public func changelog(_ notes: String) -> String {
+    let changes = notes.split(whereSeparator: \.isNewline).filter { $0.hasPrefix("- ") }.map { line -> String in
+        let text = line.dropFirst(2)
+            .replacingOccurrences(of: #"^[a-z]+(\([^)]*\))?!?:\s*"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"(\s*\(([0-9a-f]{7,40}|\d+\.\d+\.\d+)\))+\s*$"#, with: "", options: .regularExpression)
+        return "• " + text.prefix(1).uppercased() + text.dropFirst()
+    }
+    return changes.isEmpty ? notes.trimmingCharacters(in: .whitespacesAndNewlines) : changes.joined(separator: "\n")
+}
+
 public struct AIError: Error, Equatable, Sendable {
     public let code: String
     public let message: String

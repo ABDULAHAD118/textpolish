@@ -1,7 +1,7 @@
 {
   "name": "textpolish-linux",
   "productName": "TextPolish",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Rewrite your WhatsApp drafts with AI. Never sends messages.",
   "private": true,
   "type": "module",

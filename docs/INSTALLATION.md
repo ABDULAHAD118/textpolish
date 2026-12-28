@@ -94,7 +94,7 @@ Every app checks GitHub Releases when it starts, and on demand from **Check for 
 - **macOS, Windows, Linux AppImage:** downloads the new build, replaces the app, and restarts.
 - **Chrome extension:** Settings shows a download link. Unzip it over your extension folder, then click **Reload** in `chrome://extensions`.
 
-If you installed version 1.1.1 or older on macOS with the `.pkg`, install 1.2.0 with its `.pkg` too. In-app updates work after that.
+If you installed version 1.1.1 or older on macOS with the `.pkg`, install the latest version with its `.pkg` too. In-app updates work after that.
 
 On macOS, an ad-hoc signed update counts as a new app, so turn Accessibility on again for it after updating.
 

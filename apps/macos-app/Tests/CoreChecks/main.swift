@@ -34,6 +34,9 @@ check("config: six modes with Professional as default", SharedConfig.shared.mode
 check("update: v1.10.0 is newer than 1.9.2", isNewerVersion("v1.10.0", than: "1.9.2"))
 check("update: same version is not newer", !isNewerVersion("v1.2.0", than: "1.2.0") && !isNewerVersion("1.2", than: "1.2.0"))
 check("update: older version is not newer", !isNewerVersion("v1.1.9", than: "1.2.0"))
+let notes = "## What's changed\n\n- feat: format drafts on macOS (1.2.0) (02a28ec)\n- fix(mac): keep (this) part (d4ff9d3)\n\n## Downloads\n\n| Platform | File |\n| --- | --- |\n"
+check("update: notes show only the changes", changelog(notes) == "• Format drafts on macOS\n• Keep (this) part")
+check("update: notes without a list are kept", changelog("Bug fixes.\n") == "Bug fixes.")
 check("config: releases repo is owner/name", SharedConfig.shared.releasesRepo.split(separator: "/").count == 2)
 
 let okText = try await client(good).format(draft: "hello there", settings: settings())

@@ -291,6 +291,18 @@ export async function checkConnection({ settings, config, fetchImpl = fetch }) {
   return { models, modelAvailable, model: p.model };
 }
 
+// The list of changes from a release's notes (Markdown, or the HTML the desktop updater gets), without
+// commit prefixes, hashes, versions or download tables.
+export function changelog(notes) {
+  const entities = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&amp;': '&' };
+  const text = notes.replace(/<li>\s*/g, '\n- ').replace(/<[^>]+>/g, '').replace(/&(lt|gt|quot|#39|amp);/g, (e) => entities[e]);
+  const changes = text.split(/\r?\n/).filter((l) => l.startsWith('- ')).map((l) => {
+    const change = l.slice(2).replace(/^[a-z]+(\([^)]*\))?!?:\s*/, '').replace(/(\s*\(([0-9a-f]{7,40}|\d+\.\d+\.\d+)\))+\s*$/, '');
+    return `• ${change.charAt(0).toUpperCase()}${change.slice(1)}`;
+  });
+  return changes.length ? changes.join('\n') : text.trim();
+}
+
 // True when release tag `candidate` ("v1.2.0") is a higher version than `current` ("1.1.9").
 export function isNewerVersion(candidate, current) {
   const parts = (v) => String(v).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);

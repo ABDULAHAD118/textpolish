@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { AIError, buildChatRequest, buildSystemPrompt, checkConnection, cleanOutput, formatDraft, isNewerVersion, parseChatResponse, resolveSettings, validateOutput } from '../src/ai-core.js';
+import { changelog, AIError, buildChatRequest, buildSystemPrompt, checkConnection, cleanOutput, formatDraft, isNewerVersion, parseChatResponse, resolveSettings, validateOutput } from '../src/ai-core.js';
 
 const config = JSON.parse(readFileSync(new URL('../../../packages/shared-config/config.json', import.meta.url)));
 const settingsFor = (provider, extra = {}) => resolveSettings({ provider, providers: { [provider]: { apiKey: 'k', ...extra } } }, config);
@@ -180,4 +180,13 @@ test('update check compares versions numerically', () => {
   assert.equal(isNewerVersion('v1.2.0', '1.2.0'), false);
   assert.equal(isNewerVersion('1.2', '1.2.0'), false);
   assert.equal(isNewerVersion('v1.1.9', '1.2.0'), false);
+});
+
+test('update notes show only the changes, from Markdown or HTML', () => {
+  const md = "## What's changed\n\n- feat: format drafts on macOS (1.2.0) (02a28ec)\n- fix(mac): keep (this) & that (d4ff9d3)\n\n## Downloads\n\n| Platform | File |\n";
+  const html = '<h2>What\'s changed</h2>\n<ul>\n<li>feat: format drafts on macOS (1.2.0) (<a href="x"><tt>02a28ec</tt></a>)</li>\n<li>fix(mac): keep (this) &amp; that (d4ff9d3)</li>\n</ul>\n<h2>Downloads</h2><table><tr><td>macOS</td></tr></table>';
+  const want = '• Format drafts on macOS\n• Keep (this) & that';
+  assert.equal(changelog(md), want);
+  assert.equal(changelog(html), want);
+  assert.equal(changelog('Bug fixes.\n'), 'Bug fixes.');
 });

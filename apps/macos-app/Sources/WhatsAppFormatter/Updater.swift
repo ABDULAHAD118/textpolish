@@ -40,10 +40,10 @@ enum Updater {
     }
 
     private static func offer(_ release: Release) {
-        let notes = (release.body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let notes = changelog(release.body ?? "")
         let a = NSAlert()
         a.messageText = "\(release.name ?? "TextPolish \(release.tag_name)") is available"
-        a.informativeText = "You have \(currentVersion).\n\n" + (notes.count > 1500 ? notes.prefix(1500) + "…" : notes)
+        a.informativeText = "You have \(currentVersion).\n\nWhat's new:\n" + (notes.count > 1500 ? notes.prefix(1500) + "…" : notes)
         a.addButton(withTitle: "Install and Relaunch")
         a.addButton(withTitle: "Later")
         NSApp.activate(ignoringOtherApps: true)
